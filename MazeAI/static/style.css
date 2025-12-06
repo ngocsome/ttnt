@@ -1,0 +1,484 @@
+/* Import Google Fonts */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+
+/* CSS Variables for Design System – LIGHT THEME */
+:root {
+  --primary-bg: #f3f4f6; /* body background */
+  --secondary-bg: #e5e7eb; /* inputs, empty cells */
+  --card-bg: #ffffff; /* cards, form, results, maze container */
+
+  --accent-purple: #6366f1;
+  --accent-blue: #3b82f6;
+  --accent-cyan: #06b6d4;
+
+  --text-primary: #0f172a;
+  --text-secondary: #4b5563;
+  --text-muted: #9ca3af;
+
+  --border-color: #d1d5db;
+  --success: #16a34a;
+  --warning: #f59e0b;
+  --error: #ef4444;
+
+  --gradient-primary: linear-gradient(135deg, #6366f1 0%, #3b82f6 100%);
+  --gradient-accent: linear-gradient(135deg, #6366f1 0%, #3b82f6 50%, #06b6d4 100%);
+
+  --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.1),
+    0 2px 4px -2px rgba(15, 23, 42, 0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.1),
+    0 4px 6px -4px rgba(15, 23, 42, 0.1);
+  --shadow-xl: 0 20px 25px -5px rgba(15, 23, 42, 0.12),
+    0 8px 10px -6px rgba(15, 23, 42, 0.08);
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+}
+
+/* Reset and Base Styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Times New Roman",
+    sans-serif;
+  background: var(--primary-bg);
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Background Pattern */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle at 20% 50%, rgba(99, 102, 241, 0.12) 0%, transparent 55%),
+    radial-gradient(circle at 80% 20%, rgba(59, 130, 246, 0.12) 0%, transparent 55%),
+    radial-gradient(circle at 40% 80%, rgba(6, 182, 212, 0.12) 0%, transparent 55%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Container */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+/* Typography */
+h1 {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 700;
+  background: var(--gradient-accent);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-align: center;
+  margin-bottom: 1rem;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+h2 {
+  font-size: 1.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 2rem 0 1rem;
+  text-align: center;
+}
+
+h3 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--accent-cyan);
+  margin: 1.5rem 0 0.5rem;
+  text-align: center;
+}
+
+p {
+  color: var(--text-secondary);
+  font-size: 1rem;
+  text-align: center;
+  margin: 0.5rem 0;
+}
+
+/* Header Section */
+.header {
+  text-align: center;
+  padding: 3rem 0;
+  position: relative;
+}
+
+.subtitle {
+  font-size: 1.25rem;
+  color: var(--text-secondary);
+  margin-top: 1rem;
+  font-weight: 400;
+}
+
+/* Form Styling */
+.form-container {
+  display: flex;
+  justify-content: center;
+  margin: 3rem 0;
+}
+
+form {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  padding: 2rem;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: var(--shadow-xl);
+  backdrop-filter: blur(10px);
+  position: relative;
+  overflow: hidden;
+}
+
+form::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--gradient-accent);
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+form label {
+  display: block;
+  font-weight: 500;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+form input,
+form select {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--secondary-bg);
+  color: var(--text-primary);
+  font-size: 1rem;
+  transition: all 0.2s ease;
+  outline: none;
+}
+
+form input::placeholder {
+  color: var(--text-muted);
+}
+
+form input:focus,
+form select:focus {
+  border-color: var(--accent-purple);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+  transform: translateY(-1px);
+}
+
+.input-group {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+/* Button Styling (submit trong form) */
+form button {
+  width: 100%;
+  padding: 0.875rem 1.5rem;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--gradient-accent);
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  position: relative;
+  overflow: hidden;
+}
+
+form button:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+form button:active {
+  transform: translateY(0);
+}
+
+/* Hàng chứa 2 nút: Tìm đường đi + Mê cung mới */
+.button-row {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+/* Nút submit trong .button-row */
+.button-row button {
+  width: auto;
+  flex: 1;
+}
+
+/* Nút Mê cung mới (thẻ <a>) */
+.btn-secondary {
+  display: inline-block;
+  padding: 0.875rem 1.5rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--accent-blue);
+  color: var(--accent-blue);
+  background: transparent;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: all 0.3s ease;
+  flex: 1;
+}
+
+.btn-secondary:hover {
+  background: rgba(59, 130, 246, 0.1);
+  box-shadow: var(--shadow-md);
+}
+
+/* Maze Container */
+.maze-container {
+  display: flex;
+  justify-content: center;
+  margin: 3rem 0;
+  padding: 0 1rem;
+}
+
+/* Maze Table */
+#maze-table {
+  border-collapse: separate;
+  border-spacing: 2px;
+  background: var(--card-bg);
+  border-radius: var(--radius-lg);
+  padding: 1rem;
+  box-shadow: var(--shadow-xl);
+  border: 1px solid var(--border-color);
+  backdrop-filter: blur(10px);
+}
+
+/* Maze Cells */
+#maze-table td {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-sm);
+  transition: all 0.2s ease;
+  position: relative;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+}
+
+/* Maze Cell Types */
+.wall {
+  background: #d1d5db;
+  border-color: #9ca3af;
+}
+
+.start {
+  background: var(--success);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1.05rem;
+  text-align: center;
+  line-height: 50px;
+  box-shadow: 0 0 10px rgba(22, 163, 74, 0.6);
+  animation: pulse-start 2s infinite;
+}
+
+.goal {
+  background: var(--warning);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1.05rem;
+  text-align: center;
+  line-height: 50px;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.6);
+  animation: pulse-goal 2s infinite;
+}
+
+.path {
+  background: var(--accent-purple);
+  box-shadow: 0 0 8px rgba(99, 102, 241, 0.5);
+  animation: path-reveal 0.5s ease-out;
+}
+
+/* Empty cells */
+#maze-table td:not(.wall):not(.start):not(.goal):not(.path) {
+  background: var(--secondary-bg);
+  border-color: rgba(148, 163, 184, 0.4);
+}
+
+/* Results Section */
+.results {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 2rem;
+  margin: 2rem auto;
+  max-width: 600px;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(10px);
+}
+
+.results h3 {
+  color: var(--accent-cyan);
+  margin-bottom: 1rem;
+}
+
+.results p {
+  color: var(--text-secondary);
+  font-family: "Monaco", "Menlo", monospace;
+  background: var(--secondary-bg);
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  word-break: break-all;
+  margin-top: 1rem;
+}
+
+/* Animations */
+@keyframes pulse-start {
+  0%,
+  100% {
+    box-shadow: 0 0 10px rgba(22, 163, 74, 0.6);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(22, 163, 74, 0.9);
+    transform: scale(1.05);
+  }
+}
+
+@keyframes pulse-goal {
+  0%,
+  100% {
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.6);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(245, 158, 11, 0.9);
+    transform: scale(1.05);
+  }
+}
+
+@keyframes path-reveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .container {
+    padding: 1rem;
+  }
+
+  h1 {
+    font-size: 2.5rem;
+  }
+
+  form {
+    margin: 0 1rem;
+    padding: 1.5rem;
+  }
+
+  .input-group {
+    grid-template-columns: 1fr;
+  }
+
+  #maze-table {
+    padding: 0.5rem;
+  }
+
+  #maze-table td {
+    width: 36px;
+    height: 36px;
+  }
+
+  .start,
+  .goal {
+    font-size: 0.95rem;
+    line-height: 34px;
+  }
+}
+
+@media (max-width: 480px) {
+  #maze-table td {
+    width: 28px;
+    height: 28px;
+  }
+
+  .start,
+  .goal {
+    font-size: 0.8rem;
+    line-height: 26px;
+  }
+}
+
+/* Loading States */
+.loading {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.loading button {
+  background: var(--text-muted);
+  cursor: not-allowed;
+}
+
+/* Accessibility: giảm chuyển động nếu người dùng chọn */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Focus styles for accessibility */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent-purple);
+  outline-offset: 2px;
+}
+
+/* Con trỏ chuột cho ô có thể nhấp */
+#maze-table td:not(.wall) {
+  cursor: pointer;
+}

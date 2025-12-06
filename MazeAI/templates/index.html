@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Maze Solver - Nhóm 16</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h2>Áp dụng thuật toán tìm kiếm mù giải bài toán</h2>
+            <h2>đường đi ngắn nhất trong mê cung</h2>
+            <p class="subtitle">Trí Tuệ Nhân Tạo - Nhóm 16</p>
+        </header>
+
+        <div class="form-container">
+            <form method="POST" id="maze-form">
+                <input type="hidden" name="start_x" id="start_x">
+                <input type="hidden" name="start_y" id="start_y">
+                <input type="hidden" name="goal_x" id="goal_x">
+                <input type="hidden" name="goal_y" id="goal_y">
+
+                <div class="form-group">
+                    <label for="algorithm">Thuật toán tìm kiếm</label>
+                    <select name="algorithm" id="algorithm">
+                        <option value="BFS">Tìm kiếm theo chiều rộng (BFS)</option>
+                        <option value="DFS">Tìm kiếm theo chiều sâu (DFS)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <p style="text-align: center; color: var(--text-secondary);">
+                        Nhấp vào mê cung để chọn điểm <strong>Bắt đầu (S)</strong> và <strong>Kết thúc (G)</strong>.
+                    </p>
+                </div>
+
+                <!-- Hàng nút: Tìm đường đi + Mê cung mới -->
+                <div class="button-row">
+                    <button type="submit">Tìm đường đi</button>
+                    <a href="{{ url_for('index') }}" class="btn-secondary">
+                        Mê cung mới
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <section>
+            <h2>Mê cung</h2>
+            <div class="maze-container">
+                <table id="maze-table">
+                    {% for i in range(maze|length) %}
+                    <tr>
+                        {% for j in range(maze[0]|length) %}
+                            {# Thêm data-x và data-y để JS có thể lấy tọa độ #}
+                            <td data-x="{{ i }}" data-y="{{ j }}" class="
+                                {% if maze[i][j] == 1 %}wall{% endif %}
+                                {% if path and (i,j) in path and (i,j) != start and (i,j) != goal %}path{% endif %}
+                                {% if (i,j) == start %}start{% endif %}
+                                {% if (i,j) == goal %}goal{% endif %}
+                            ">
+                                {% if (i,j) == start %}S{% endif %}
+                                {% if (i,j) == goal %}G{% endif %}
+                            </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </section>
+
+        {% if error %}
+        <section class="results">
+            <h3>⚠️ Lỗi</h3>
+            <p>{{ error }}</p>
+        </section>
+        {% elif path or algorithm %}
+        <section class="results">
+            {% if path %}
+                <h3>✅ Tìm thấy đường đi!</h3>
+                <p><strong>Thuật toán:</strong> {{ algorithm }}</p>
+                <p><strong>Đường đi:</strong> {{ path }}</p>
+                <p><strong>Số bước:</strong> {{ path|length - 1 }}</p>
+            {% elif algorithm %}
+                <h3>❌ Không tìm thấy đường đi</h3>
+                <p>Thuật toán <strong>{{ algorithm }}</strong> không thể tìm thấy đường đi.</p>
+            {% endif %}
+        </section>
+        {% endif %}
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('maze-form');
+            const mazeTable = document.getElementById('maze-table');
+            const startXInput = document.getElementById('start_x');
+            const startYInput = document.getElementById('start_y');
+            const goalXInput = document.getElementById('goal_x');
+            const goalYInput = document.getElementById('goal_y');
+
+            let selectionState = 'start'; // 'start' hoặc 'goal'
+            let startCell = document.querySelector('.start');
+            let goalCell = document.querySelector('.goal');
+
+            mazeTable.addEventListener('click', function(e) {
+                const cell = e.target;
+                if (cell.tagName === 'TD' && !cell.classList.contains('wall')) {
+                    const x = cell.dataset.x;
+                    const y = cell.dataset.y;
+
+                    if (selectionState === 'start') {
+                        // Xóa điểm bắt đầu cũ
+                        if (startCell) {
+                            startCell.classList.remove('start');
+                            startCell.textContent = '';
+                        }
+                        
+                        // Đặt điểm bắt đầu mới
+                        cell.classList.add('start');
+                        cell.textContent = 'S';
+                        startXInput.value = x;
+                        startYInput.value = y;
+                        startCell = cell;
+
+                        // Chuyển sang chọn điểm kết thúc
+                        selectionState = 'goal';
+                    } else { // selectionState === 'goal'
+                        // Xóa điểm kết thúc cũ
+                        if (goalCell) {
+                            goalCell.classList.remove('goal');
+                            goalCell.textContent = '';
+                        }
+
+                        // Đặt điểm kết thúc mới
+                        cell.classList.add('goal');
+                        cell.textContent = 'G';
+                        goalXInput.value = x;
+                        goalYInput.value = y;
+                        goalCell = cell;
+
+                        // Quay lại chọn điểm bắt đầu
+                        selectionState = 'start';
+                    }
+                }
+            });
+
+            form.addEventListener('submit', function(e) {
+                // Kiểm tra đã chọn đủ điểm chưa
+                if (!startXInput.value || !goalXInput.value) {
+                    e.preventDefault(); // Ngăn form gửi đi
+                    alert('Vui lòng chọn cả điểm bắt đầu và kết thúc!');
+                    return;
+                }
+
+                // Chỉ set loading cho nút submit, không ảnh hưởng "Mê cung mới"
+                const submitButton = this.querySelector('button[type="submit"]');
+                if (submitButton) {
+                    submitButton.textContent = 'Đang tìm kiếm...';
+                    submitButton.disabled = true;
+                }
+                this.classList.add('loading');
+            });
+        });
+    </script>
+</body>
+</html>
