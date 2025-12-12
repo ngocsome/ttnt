@@ -8,6 +8,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 </head>
+<div id="notify" class="notify hidden" role="dialog" aria-modal="true">
+  <div class="notify-card">
+    <div class="notify-title">Thông báo</div>
+    <div id="notify-msg" class="notify-msg"></div>
+    <button id="notify-ok" class="notify-ok" type="button">OK</button>
+  </div>
+</div>
+
 <body>
     <div class="container">
         <header class="header">
@@ -16,79 +24,95 @@
             <p class="subtitle">Trí Tuệ Nhân Tạo - Nhóm 16</p>
         </header>
 
-        <div class="form-container">
-            <form method="POST" id="maze-form">
-                <input type="hidden" name="start_x" id="start_x">
-                <input type="hidden" name="start_y" id="start_y">
-                <input type="hidden" name="goal_x" id="goal_x">
-                <input type="hidden" name="goal_y" id="goal_y">
+        <!-- Wrapped form and maze in main-content for balanced side-by-side layout -->
+        <div class="main-content">
+            <!-- Left half: Algorithm selection form -->
+            <div class="form-container">
+                <form method="POST" id="maze-form">
+                    <input type="hidden" name="start_x" id="start_x">
+                    <input type="hidden" name="start_y" id="start_y">
+                    <input type="hidden" name="goal_x" id="goal_x">
+                    <input type="hidden" name="goal_y" id="goal_y">
 
-                <div class="form-group">
-                    <label for="algorithm">Thuật toán tìm kiếm</label>
-                    <select name="algorithm" id="algorithm">
-                        <option value="BFS">Tìm kiếm theo chiều rộng (BFS)</option>
-                        <option value="DFS">Tìm kiếm theo chiều sâu (DFS)</option>
-                    </select>
-                </div>
+                    <div class="algo-box">
+                      <div class="form-group">
+                         <label for="algorithm">Thuật toán tìm kiếm</label>
+                         <select name="algorithm" id="algorithm">
+                             <option value="BFS">Tìm kiếm theo chiều rộng (BFS)</option>
+                             <option value="DFS">Tìm kiếm theo chiều sâu (DFS)</option>
+                         </select>
+                    </div>
 
-                <div class="form-group">
-                    <p style="text-align: center; color: var(--text-secondary);">
-                        Nhấp vào mê cung để chọn điểm <strong>Bắt đầu (S)</strong> và <strong>Kết thúc (G)</strong>.
-                    </p>
-                </div>
-
-                <!-- Hàng nút: Tìm đường đi + Mê cung mới -->
-                <div class="button-row">
-                    <button type="submit">Tìm đường đi</button>
-                    <a href="{{ url_for('index') }}" class="btn-secondary">
-                        Mê cung mới
-                    </a>
-                </div>
-            </form>
+                   <div class="form-group algo-hint">
+                   <p>
+                     Nhấp vào mê cung để chọn điểm <strong>Bắt đầu (S)</strong> và <strong>Kết thúc (G)</strong>.
+                   </p>
+            </div>
         </div>
 
-        <section>
-            <h2>Mê cung</h2>
-            <div class="maze-container">
-                <table id="maze-table">
-                    {% for i in range(maze|length) %}
-                    <tr>
-                        {% for j in range(maze[0]|length) %}
-                            {# Thêm data-x và data-y để JS có thể lấy tọa độ #}
-                            <td data-x="{{ i }}" data-y="{{ j }}" class="
-                                {% if maze[i][j] == 1 %}wall{% endif %}
-                                {% if path and (i,j) in path and (i,j) != start and (i,j) != goal %}path{% endif %}
-                                {% if (i,j) == start %}start{% endif %}
-                                {% if (i,j) == goal %}goal{% endif %}
-                            ">
-                                {% if (i,j) == start %}S{% endif %}
-                                {% if (i,j) == goal %}G{% endif %}
-                            </td>
-                        {% endfor %}
-                    </tr>
-                    {% endfor %}
-                </table>
-            </div>
-        </section>
 
-        {% if error %}
-        <section class="results">
-            <h3>⚠️ Lỗi</h3>
-            <p>{{ error }}</p>
-        </section>
-        {% elif path or algorithm %}
-        <section class="results">
-            {% if path %}
-                <h3>✅ Tìm thấy đường đi!</h3>
-                <p><strong>Thuật toán:</strong> {{ algorithm }}</p>
-                <p><strong>Đường đi:</strong> {{ path }}</p>
-                <p><strong>Số bước:</strong> {{ path|length - 1 }}</p>
-            {% elif algorithm %}
-                <h3>❌ Không tìm thấy đường đi</h3>
-                <p>Thuật toán <strong>{{ algorithm }}</strong> không thể tìm thấy đường đi.</p>
-            {% endif %}
-        </section>
-        {% endif %}
+                    <!-- Hàng nút: Tìm đường đi + Mê cung mới -->
+                   <div class="button-row">
+                      <button type="submit">Tìm đường đi</button>
+
+                      <button
+                         type="button"
+                         class="btn-secondary"
+                         onclick="window.location.href='{{ url_for('index') }}'">
+                         Mê cung mới
+                      </button>
+                    </div>
+
+                </form>
+            </div>
+
+            <!-- Right half: Maze display and results combined -->
+            <div class="right-panel">
+                <section>
+                    <h2>Mê cung</h2>
+                    <div class="maze-container">
+                        <table id="maze-table">
+                            {% for i in range(maze|length) %}
+                            <tr>
+                                {% for j in range(maze[0]|length) %}
+                                    {# Thêm data-x và data-y để JS có thể lấy tọa độ #}
+                                    <td data-x="{{ i }}" data-y="{{ j }}" class="
+                                        {% if maze[i][j] == 1 %}wall{% endif %}
+                                        {% if path and (i,j) in path and (i,j) != start and (i,j) != goal %}path{% endif %}
+                                        {% if (i,j) == start %}start{% endif %}
+                                        {% if (i,j) == goal %}goal{% endif %}
+                                    ">
+                                        {% if (i,j) == start %}S{% endif %}
+                                        {% if (i,j) == goal %}G{% endif %}
+                                    </td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Results section now inside right panel -->
+                {% if error %}
+                <section class="results">
+                    <h3>⚠️ Lỗi</h3>
+                    <p>{{ error }}</p>
+                </section>
+                {% elif path or algorithm %}
+                <section class="results">
+                    {% if path %}
+                        <h3> Tìm thấy đường đi!</h3>
+                        <p><strong>Thuật toán:</strong> {{ algorithm }}</p>
+                        <p><strong>Đường đi:</strong> {{ path }}</p>
+                        <p><strong>Số bước:</strong> {{ path|length - 1 }}</p>
+                    {% elif algorithm %}
+                        <h3> Không tìm thấy đường đi</h3>
+                        <p>Thuật toán <strong>{{ algorithm }}</strong> không thể tìm thấy đường đi.</p>
+                    {% endif %}
+                </section>
+                {% endif %}
+            </div>
+        </div>
     </div>
 
     <script>
@@ -150,7 +174,26 @@
                 // Kiểm tra đã chọn đủ điểm chưa
                 if (!startXInput.value || !goalXInput.value) {
                     e.preventDefault(); // Ngăn form gửi đi
-                    alert('Vui lòng chọn cả điểm bắt đầu và kết thúc!');
+                    const notify = document.getElementById('notify');
+                    const notifyMsg = document.getElementById('notify-msg');
+                    const notifyOk = document.getElementById('notify-ok');
+
+                    function showNotify(message){
+                     notifyMsg.textContent = message;
+                     notify.classList.remove('hidden');
+                     notifyOk.focus();
+                    }
+
+                    notifyOk.addEventListener('click', () => {
+                    notify.classList.add('hidden');
+                    });
+
+                    if (!startXInput.value || !goalXInput.value) {
+                         e.preventDefault();
+                         showNotify('Vui lòng chọn cả điểm bắt đầu và kết thúc!');
+                         return;
+                    }
+
                     return;
                 }
 
