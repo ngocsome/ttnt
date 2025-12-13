@@ -888,4 +888,57 @@ select:focus-visible {
   font-size: 1.5rem;          /* dòng hướng dẫn */
   line-height: 1.7;
 }
+/* label đẹp hơn */
+.algo-box .form-group label{
+  display: block;
+  margin-bottom: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* select đẹp hơn */
+.algo-box .form-group #algorithm{
+  width: 100%;
+  padding: 12px 44px 12px 14px;     /* chừa chỗ cho mũi tên */
+  border-radius: 12px;
+  border: 1px solid rgba(148,163,184,.25);
+  background: rgba(15,23,42,.55);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  outline: none;
+
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+
+  backdrop-filter: blur(10px);
+  transition: border-color .2s, box-shadow .2s;
+}
+
+/* hover/focus cho sang */
+.algo-box .form-group #algorithm:hover{
+  border-color: rgba(148,163,184,.45);
+}
+
+.algo-box .form-group #algorithm:focus{
+  border-color: rgba(99,102,241,.9);
+  box-shadow: 0 0 0 4px rgba(99,102,241,.22);
+}
+
+/* mũi tên dropdown (không cần sửa HTML) */
+.algo-box .form-group{
+  position: relative;
+}
+
+.algo-box .form-group::after{
+  content: "▾";
+  position: absolute;
+  right: 14px;
+  top: 54px; /* nếu lệch, tăng/giảm số này */
+  color: rgba(255,255,255,.75);
+  pointer-events: none;
+  font-size: 16px;
+}
 
