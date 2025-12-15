@@ -22,7 +22,7 @@ def index():
 
     # Tạo mê cung mới nếu không có trong session hoặc là request GET đầu tiên
     if "maze" not in session or request.method == "GET":
-        session["maze"] = generate_random_maze(10, 10)
+        session["maze"] = generate_random_maze(15, 15)
 
     maze = session["maze"]
     rows, cols = len(maze), len(maze[0])
